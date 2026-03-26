@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Budžeta Plānotājs</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    /* ── Krāsu mainīgie ── */
+    :root {
+      --bg:        #0e0f11;
+      --panel:     #16181c;
+      --border:    #2a2d35;
+      --accent:    #c8f135;
+      --green:     #4ade80;
+      --red:       #f87171;
+      --muted:     #6b7280;
+      --text:      #e8eaed;
+      --radius:    12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    /* ── Galvene ── */
+    header {
+      max-width: 860px;
+      margin: 0 auto 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1rem;
+    }
+
+    header h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.8rem;
+      color: var(--accent);
+      letter-spacing: -0.02em;
+    }
+
+    header a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      border: 1px solid var(--border);
+      padding: 0.4rem 0.9rem;
+      border-radius: var(--radius);
+      transition: all 0.2s;
+    }
+    header a:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ── Galvenais konteiners ── */
+    .saturs {
+      max-width: 860px;
+      margin: 0 auto;
+      display: grid;
+      gap: 1.5rem;
+    }
+
+    /* ── Statistikas kartītes ── */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+
+    .stat-karte {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.2rem;
+    }
+
+    .stat-karte .virsraksts {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-karte .skaitlis {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.7rem;
+      font-weight: 800;
+    }
+
+    .stat-karte.ienakumi .skaitlis { color: var(--green); }
+    .stat-karte.izdevumi .skaitlis { color: var(--red); }
+    .stat-karte.bilance  .skaitlis { color: var(--accent); }
+
+    /* ── Forma ── */
+    .forma-bloks {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+    }
+
+    .forma-bloks h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1rem;
+      color: var(--muted);
+      margin-bottom: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .forma-rinda {
+      display: grid;
+      grid-template-columns: 1fr 1fr 2fr auto;
+      gap: 0.75rem;
+      align-items: end;
+    }
+
+    .lauka-grupa {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .lauka-grupa label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    input, select {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      font-size: 0.9rem;
+      padding: 0.6rem 0.8rem;
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.2s;
+      width: 100%;
+    }
+
+    input:focus, select:focus { border-color: var(--accent); }
+
+    /* ── Poga ── */
+    .poga {
+      background: var(--accent);
+      color: #0e0f11;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      border: none;
+      padding: 0.65rem 1.4rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+      white-space: nowrap;
+    }
+    .poga:hover  { opacity: 0.88; }
+    .poga:active { transform: scale(0.97); }
+
+    /* ── Kļūdas ziņojums ── */
+    .kludas-zinjojums {
+      background: rgba(248, 113, 113, 0.1);
+      border: 1px solid var(--red);
+      color: var(--red);
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+    }
+
+    /* ── Filtri ── */
+    .filtri {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .filtri span {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-right: 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .filtrs-poga {
+      text-decoration: none;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.8rem;
+      padding: 0.3rem 0.8rem;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      transition: all 0.2s;
+    }
+    .filtrs-poga:hover { border-color: var(--text); color: var(--text); }
+    .filtrs-poga.aktivs { background: var(--accent); color: #0e0f11; border-color: var(--accent); font-weight: 600; }
+
+    /* ── Saraksts ── */
+    .saraksta-bloks {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .saraksta-galvene {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .saraksta-galvene h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    /* Tabulas galvene */
+    .tabulas-galvene {
+      display: grid;
+      grid-template-columns: 100px 1fr 120px 160px 40px;
+      gap: 1rem;
+      padding: 0.6rem 1.5rem;
+      background: var(--bg);
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Katrs ieraksts */
+    .ieraksts {
+      display: grid;
+      grid-template-columns: 100px 1fr 120px 160px 40px;
+      gap: 1rem;
+      padding: 0.9rem 1.5rem;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.15s;
+      animation: ienak 0.3s ease;
+    }
+
+    @keyframes ienak {
+      from { opacity: 0; transform: translateY(-6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .ieraksts:last-child { border-bottom: none; }
+    .ieraksts:hover { background: rgba(255,255,255,0.03); }
+
+    /* Tips (badge) */
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      font-weight: 500;
+    }
+    .badge.ienakums { background: rgba(74, 222, 128, 0.15); color: var(--green); }
+    .badge.izdevums { background: rgba(248, 113, 113, 0.15); color: var(--red); }
+
+    .summa-ienakums { color: var(--green); font-weight: 500; }
+    .summa-izdevums { color: var(--red);   font-weight: 500; }
+
+    .datums-teksts { color: var(--muted); font-size: 0.8rem; }
+
+    /* Dzēšanas poga */
+    .dzest-poga {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 1rem;
+      transition: color 0.2s;
+      padding: 0.2rem;
+      text-decoration: none;
+    }
+    .dzest-poga:hover { color: var(--red); }
+
+    /* Tukšs saraksts */
+    .tukss {
+      padding: 3rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    /* ── Atsaucīgs dizains maziem ekrāniem ── */
+    @media (max-width: 600px) {
+      .stats { grid-template-columns: 1fr; }
+      .forma-rinda { grid-template-columns: 1fr; }
+      .tabulas-galvene,
+      .ieraksts { grid-template-columns: 80px 1fr 90px 40px; }
+      .kol-datums, .datums-teksts { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>💰 Budžeta Plānotājs</h1>
+  <a href="/bilance">→ Bilances lapa</a>
+</header>
+
+<div class="saturs">
+
+  <!-- ── Statistikas kartītes ── -->
+  <div class="stats">
+    <div class="stat-karte ienakumi">
+      <div class="virsraksts">Ienākumi</div>
+      <div class="skaitlis">€{{ "%.2f"|format(ienaakumi) }}</div>
+    </div>
+    <div class="stat-karte izdevumi">
+      <div class="virsraksts">Izdevumi</div>
+      <div class="skaitlis">€{{ "%.2f"|format(izdevumi) }}</div>
+    </div>
+    <div class="stat-karte bilance">
+      <div class="virsraksts">Bilance</div>
+      <div class="skaitlis">€{{ "%.2f"|format(bilance) }}</div>
+    </div>
+  </div>
+
+  <!-- ── Kļūdas ziņojums (ja summa bija nepareiza) ── -->
+  {% if request.args.get('kludas') %}
+  <div class="kludas-zinjojums">
+    ⚠ Kļūda: lūdzu ievadi pareizu, pozitīvu summu (piemēram: 25.50)
+  </div>
+  {% endif %}
+
+  <!-- ── Jauna ieraksta forma ── -->
+  <div class="forma-bloks">
+    <h2>Pievienot ierakstu</h2>
+    <form method="post" action="/pievienot">
+      <div class="forma-rinda">
+        <div class="lauka-grupa">
+          <label for="summa">Summa (€)</label>
+          <input type="number" id="summa" name="summa" placeholder="0.00"
+                 step="0.01" min="0.01" required>
+        </div>
+        <div class="lauka-grupa">
+          <label for="tips">Tips</label>
+          <select id="tips" name="tips">
+            <option value="Ienākums">Ienākums</option>
+            <option value="Izdevums">Izdevums</option>
+          </select>
+        </div>
+        <div class="lauka-grupa">
+          <label for="apraksts">Apraksts</label>
+          <input type="text" id="apraksts" name="apraksts"
+                 placeholder="piemēram: alga, pārtika..." maxlength="80">
+        </div>
+        <button type="submit" class="poga">+ Pievienot</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ── Ierakstu saraksts ── -->
+  <div class="saraksta-bloks">
+    <div class="saraksta-galvene">
+      <h2>Ieraksti</h2>
+      <!-- Filtru pogas -->
+      <div class="filtri">
+        <span>Filtrs:</span>
+        <a href="/?filtrs=Visi"     class="filtrs-poga {% if filtrs == 'Visi' %}aktivs{% endif %}">Visi</a>
+        <a href="/?filtrs=Ienakums" class="filtrs-poga {% if filtrs == 'Ienakums' %}aktivs{% endif %}">Ienākumi</a>
+        <a href="/?filtrs=Izdevums" class="filtrs-poga {% if filtrs == 'Izdevums' %}aktivs{% endif %}">Izdevumi</a>
+      </div>
+    </div>
+
+    <!-- Tabulas galvene -->
+    <div class="tabulas-galvene">
+      <span>Tips</span>
+      <span>Apraksts</span>
+      <span>Summa</span>
+      <span class="kol-datums">Datums</span>
+      <span></span>
+    </div>
+
+    <!-- Ierakstu rindas — jaunākie augšā -->
+    {% if dati %}
+      {% for ier in dati|reverse %}
+      <div class="ieraksts">
+        <div>
+          <span class="badge {% if ier.tips == 'Ienākums' %}ienakums{% else %}izdevums{% endif %}">
+            {{ ier.tips }}
+          </span>
+        </div>
+        <div>{{ ier.apraksts if ier.apraksts else '—' }}</div>
+        <div class="{% if ier.tips == 'Ienākums' %}summa-ienakums{% else %}summa-izdevums{% endif %}">
+          {% if ier.tips == 'Ienākums' %}+{% else %}−{% endif %}€{{ "%.2f"|format(ier.summa) }}
+        </div>
+        <div class="datums-teksts">{{ ier.datums }}</div>
+        <div>
+          <!-- Apstiprinājuma logs pirms dzēšanas -->
+          <a href="/dzest/{{ ier.id }}" class="dzest-poga"
+             onclick="return confirm('Dzēst šo ierakstu?')">✕</a>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="tukss">Nav ierakstu. Pievieno pirmo! ↑</div>
+    {% endif %}
+
+  </div>
+</div>
+
+</body>
+</html>

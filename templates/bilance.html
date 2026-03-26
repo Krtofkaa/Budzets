@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bilance</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:     #0e0f11;
+      --panel:  #16181c;
+      --border: #2a2d35;
+      --accent: #c8f135;
+      --green:  #4ade80;
+      --red:    #f87171;
+      --muted:  #6b7280;
+      --text:   #e8eaed;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      gap: 2rem;
+    }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 2.5rem;
+      color: var(--accent);
+      letter-spacing: -0.03em;
+    }
+
+    .bilance-karte {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 3rem 4rem;
+      text-align: center;
+      width: 100%;
+      max-width: 480px;
+    }
+
+    .bilance-karte .etikets {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      margin-bottom: 1rem;
+    }
+
+    .bilance-karte .lielais-skaitlis {
+      font-family: 'Syne', sans-serif;
+      font-size: 4rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1;
+      margin-bottom: 2rem;
+    }
+
+    .progress-bloks {
+      margin-bottom: 2rem;
+    }
+
+    .progress-etikets {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .progress-josla {
+      height: 8px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--green), var(--accent));
+      border-radius: 99px;
+      transition: width 0.8s ease;
+    }
+
+    .detajas {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      text-align: left;
+    }
+
+    .detajas-bloks {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+    }
+
+    .detajas-bloks .nosaukums {
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 0.4rem;
+    }
+
+    .detajas-bloks .vertiba {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+
+    .zals    { color: var(--green); }
+    .sarkans { color: var(--red); }
+
+    .atpakal {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      border: 1px solid var(--border);
+      padding: 0.5rem 1.2rem;
+      border-radius: 10px;
+      transition: all 0.2s;
+    }
+    .atpakal:hover { border-color: var(--accent); color: var(--accent); }
+  </style>
+</head>
+<body>
+
+  <h1>📊 Bilances Kopsavilkums</h1>
+
+  <div class="bilance-karte">
+    <div class="etikets">Kopējā bilance</div>
+
+    <!-- Lielais bilances skaitlis -->
+    <div class="lielais-skaitlis">€{{ "%.2f"|format(bilance) }}</div>
+
+    <!-- Progresa josla — procenti aprēķināti app.py pusē -->
+    {% if ienaakumi > 0 %}
+    <div class="progress-bloks">
+      <div class="progress-etikets">
+        <span>Izlietots</span>
+        <span>{{ procenti }}%</span>
+      </div>
+      <div class="progress-josla">
+        <div class="progress-fill" style="width: '{{ procenti }}%';"></div>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Ienākumu un izdevumu detaļas -->
+    <div class="detajas">
+      <div class="detajas-bloks">
+        <div class="nosaukums">Ienākumi</div>
+        <div class="vertiba zals">€{{ "%.2f"|format(ienaakumi) }}</div>
+      </div>
+      <div class="detajas-bloks">
+        <div class="nosaukums">Izdevumi</div>
+        <div class="vertiba sarkans">€{{ "%.2f"|format(izdevumi) }}</div>
+      </div>
+      <div class="detajas-bloks" style="grid-column: span 2">
+        <div class="nosaukums">Kopā ierakstu</div>
+        <div class="vertiba" style="color: var(--text)">{{ skaits }}</div>
+      </div>
+    </div>
+  </div>
+
+  <a href="/" class="atpakal">← Atpakaļ uz sarakstu</a>
+
+</body>
+</html>
